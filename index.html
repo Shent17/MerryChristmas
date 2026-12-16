@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas ✨ 送给你的圣诞星光贺卡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Main 3D Particle & Aurora Canvas -->
+  <canvas id="scene-canvas" aria-label="3D 互动圣诞树场景"></canvas>
+
+  <!-- Subtle Vignette & Film Grain Overlay -->
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Opening Ceremony Overlay -->
+  <div id="intro-overlay" class="intro-overlay">
+    <div class="intro-card">
+      <div class="intro-badge">WINTER SOLSTICE · 2026</div>
+      <div class="intro-wax-seal" aria-hidden="true">
+        <span class="seal-star">✦</span>
+      </div>
+      <h1 class="intro-title">Merry Christmas</h1>
+      <p class="intro-subtitle">
+        <span id="intro-recipient">亲爱的朋友</span>，有一份冬日星光正等待被点亮
+      </p>
+      <button id="btn-ignite" class="btn-ignite" type="button">
+        <span class="btn-ignite-glow"></span>
+        <span class="btn-ignite-text">✨ 点亮圣诞树</span>
+      </button>
+      <p class="intro-hint">建议开启声音 · 支持鼠标拖拽旋转、滚轮缩放与点击放烟花</p>
+    </div>
+  </div>
+
+  <!-- Top Header UI -->
+  <header id="top-hud" class="top-hud hidden-ui">
+    <div class="brand-block">
+      <div class="brand-kicker">MERRY CHRISTMAS 2026</div>
+      <h2 class="brand-greeting">
+        To <span id="hud-recipient" class="gold-text">亲爱的朋友</span>
+      </h2>
+    </div>
+    <div class="top-actions">
+      <button id="btn-music" class="icon-pill" type="button" title="开关圣诞八音盒音乐" aria-pressed="false">
+        <span class="pill-icon" id="music-icon">🔇</span>
+        <span class="pill-label" id="music-label">八音盒</span>
+      </button>
+      <button id="btn-customize" class="icon-pill" type="button" title="定制专属祝福与名字">
+        <span class="pill-icon">✍️</span>
+        <span class="pill-label">定制祝福</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Interactive Hint Toast (fades automatically after first interactions) -->
+  <div id="interaction-guide" class="interaction-guide hidden-ui" aria-live="polite">
+    <span>🖱️ 拖拽旋转视角</span>
+    <span class="dot">·</span>
+    <span>🔍 滚轮缩放</span>
+    <span class="dot">·</span>
+    <span>🎆 点击夜空放烟花</span>
+    <span class="dot">·</span>
+    <span>⭐ 点击树顶星光</span>
+  </div>
+
+  <!-- Floating Status Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Bottom Control Dock -->
+  <nav id="control-dock" class="control-dock hidden-ui" aria-label="互动控制栏">
+    <button id="btn-open-card" class="dock-btn dock-btn-primary" type="button">
+      <span class="dock-icon">🎁</span>
+      <span class="dock-text">拆开贺卡</span>
+    </button>
+    <button id="btn-open-gallery" class="dock-btn dock-btn-gallery" type="button" title="打开3D回忆照片墙">
+      <span class="dock-icon">📸</span>
+      <span class="dock-text">照片墙</span>
+    </button>
+    <div class="dock-divider" aria-hidden="true"></div>
+    <button id="btn-morph" class="dock-btn" type="button" title="切换3D粒子形态">
+      <span class="dock-icon" id="morph-icon">🎄</span>
+      <span class="dock-text" id="morph-label">圣诞树</span>
+    </button>
+    <button id="btn-theme" class="dock-btn" type="button" title="切换星光配色">
+      <span class="dock-icon">🎨</span>
+      <span class="dock-text" id="theme-label">经典金绿</span>
+    </button>
+    <button id="btn-fireworks" class="dock-btn" type="button" title="释放盛大圣诞烟花秀">
+      <span class="dock-icon">🎆</span>
+      <span class="dock-text">烟花秀</span>
+    </button>
+    <button id="btn-snow" class="dock-btn" type="button" title="切换大雪/微雪">
+      <span class="dock-icon">❄️</span>
+      <span class="dock-text" id="snow-label">漫天飞雪</span>
+    </button>
+  </nav>
+
+  <!-- 3D Tilt Holographic Greeting Card Modal -->
+  <div id="card-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="card-heading">
+    <div class="card-stage">
+      <div id="holo-card" class="holo-card">
+        <div class="holo-sheen" aria-hidden="true"></div>
+        <div class="holo-border" aria-hidden="true"></div>
+
+        <button id="btn-close-card" class="modal-close" type="button" aria-label="关闭贺卡">✕</button>
+
+        <div class="card-inner">
+          <div class="card-header">
+            <span class="card-ornament">✦ ❄ ✦</span>
+            <p class="card-edition">SEASON'S GREETINGS · 2026</p>
+            <h3 id="card-heading" class="card-title">圣诞快乐</h3>
+          </div>
+
+          <div class="card-body">
+            <p class="card-salutation">
+              Dear <span id="card-recipient" class="gold-text">亲爱的朋友</span>：
+            </p>
+            <p id="card-message" class="card-message">
+              愿漫天星雪落满你的窗台，带走这一年的疲惫与尘埃。
+              愿你被温暖与好运包围，眼里有星辰，心中有热爱，
+              在即将到来的新岁里，万事胜意，喜乐常安！
+            </p>
+          </div>
+
+          <!-- Interactive Fortune Draw Mini Widget -->
+          <div class="fortune-box">
+            <div class="fortune-header">
+              <span class="fortune-tag">🎄 圣诞好运签</span>
+              <button id="btn-draw-fortune" class="btn-fortune" type="button">
+                抽取今日祝福 ✦
+              </button>
+            </div>
+            <p id="fortune-text" class="fortune-text">
+              点击右侧按钮，解锁专属于你的圣诞限定好运签 ✨
+            </p>
+          </div>
+
+          <div class="card-footer">
+            <div class="card-date">2026.12.25</div>
+            <div class="card-signature">
+              From <span id="card-sender" class="gold-text">你的好朋友</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize Greeting Modal -->
+  <div id="custom-modal" class="modal-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="custom-heading">
+    <div class="custom-dialog">
+      <button id="btn-close-custom" class="modal-close" type="button" aria-label="关闭定制窗口">✕</button>
+      <h3 id="custom-heading" class="custom-title">✍️ 定制你的专属圣诞贺卡</h3>
+      <p class="custom-desc">修改收件人、祝福语和落款，保存后可直接复制专属链接发给朋友。</p>
+
+      <form id="custom-form" class="custom-form">
+        <label class="field">
+          <span>送给谁 (To)</span>
+          <input id="input-to" type="text" maxlength="24" placeholder="例如：小星 / 亲爱的朋友" required />
+        </label>
+        <label class="field">
+          <span>署名 (From)</span>
+          <input id="input-from" type="text" maxlength="24" placeholder="例如：你的好朋友" required />
+        </label>
+        <label class="field">
+          <span>圣诞祝福语</span>
+          <textarea id="input-msg" rows="4" maxlength="220" placeholder="写下想对朋友说的话..." required></textarea>
+        </label>
+        <div class="custom-actions">
+          <button type="submit" class="btn-save">✨ 应用到贺卡</button>
+          <button type="button" id="btn-copy-link" class="btn-secondary">🔗 复制专属链接</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interactive 3D Photo Wall Modal -->
+  <div id="gallery-modal" class="gallery-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gallery-heading">
+    <div id="gallery-drop-banner" class="drop-banner" aria-hidden="true">
+      <div class="drop-banner-inner">✨ 松开鼠标，将照片挂上圣诞星光墙 ✨</div>
+    </div>
+
+    <div class="gallery-shell">
+      <header class="gallery-header">
+        <div class="gallery-title-group">
+          <p class="gallery-kicker">MEMORY GALLERY · 2026</p>
+          <h3 id="gallery-heading" class="gallery-title">冬日回忆照片墙</h3>
+        </div>
+
+        <div class="gallery-toolbar">
+          <div class="view-switch" role="tablist" aria-label="照片墙浏览视图">
+            <button id="btn-view-3d" class="view-tab is-active" type="button" role="tab" aria-selected="true">
+              🎡 3D星环
+            </button>
+            <button id="btn-view-grid" class="view-tab" type="button" role="tab" aria-selected="false">
+              🖼️ 拍立得墙
+            </button>
+          </div>
+
+          <button id="btn-add-photos" class="gallery-action-btn" type="button" title="从电脑选择或直接拖入照片">
+            ➕ 添加照片
+          </button>
+          <input id="input-photo-files" type="file" accept="image/*" multiple hidden />
+
+          <button id="btn-close-gallery" class="gallery-close-btn" type="button" aria-label="关闭照片墙">✕</button>
+        </div>
+      </header>
+
+      <!-- 3D Orbiting Carousel View -->
+      <div id="carousel-view" class="carousel-view">
+        <div id="carousel-stage" class="carousel-stage" title="左右拖拽旋转星环，滚轮切换，点击照片查看大图">
+          <div id="carousel-ring" class="carousel-ring"></div>
+        </div>
+        <div class="carousel-controls">
+          <button id="btn-carousel-prev" class="circle-nav" type="button" aria-label="上一张">‹</button>
+          <button id="btn-carousel-spin" class="spin-toggle" type="button">⏸ 暂停旋转</button>
+          <span id="gallery-count" class="gallery-count">共 6 张回忆</span>
+          <button id="btn-carousel-next" class="circle-nav" type="button" aria-label="下一张">›</button>
+        </div>
+        <p class="gallery-tip">🖱️ 左右拖拽旋转 3D 照片星环 · 滚轮切换 · 点击照片放大欣赏 · 支持直接拖入本地图片</p>
+      </div>
+
+      <!-- Polaroid Wall Grid View -->
+      <div id="grid-view" class="grid-view is-hidden">
+        <div id="polaroid-grid" class="polaroid-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Detail Viewer -->
+  <div id="lightbox-modal" class="lightbox-backdrop" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <button id="btn-lightbox-prev" class="lightbox-arrow lightbox-prev" type="button" aria-label="上一张照片">‹</button>
+    <div id="lightbox-card" class="lightbox-card">
+      <button id="btn-close-lightbox" class="modal-close" type="button" aria-label="关闭大图">✕</button>
+      <div class="lightbox-photo-wrap">
+        <img id="lightbox-img" src="" alt="" />
+        <div id="lightbox-hearts" class="lightbox-hearts" aria-hidden="true"></div>
+      </div>
+      <div class="lightbox-meta">
+        <div class="lightbox-meta-top">
+          <div>
+            <h4 id="lightbox-title" class="lightbox-title"></h4>
+            <span id="lightbox-date" class="lightbox-date"></span>
+          </div>
+          <div class="lightbox-actions">
+            <button id="btn-like-photo" class="btn-like" type="button">
+              <span>✨</span>
+              <span id="lightbox-likes">点亮回忆</span>
+            </button>
+            <button id="btn-delete-photo" class="btn-delete-photo is-hidden" type="button" title="移除这张本地添加的照片">🗑️</button>
+          </div>
+        </div>
+        <p id="lightbox-note" class="lightbox-note"></p>
+      </div>
+    </div>
+    <button id="btn-lightbox-next" class="lightbox-arrow lightbox-next" type="button" aria-label="下一张照片">›</button>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="photos.js"></script>
+  <script src="scene.js"></script>
+  <script src="gallery.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
